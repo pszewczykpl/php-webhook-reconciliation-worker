@@ -1,0 +1,5 @@
+vendor/
+*.sqlite
+*.sqlite-journal
+.phpunit.result.cache
+.env

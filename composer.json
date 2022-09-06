@@ -1,0 +1,26 @@
+{
+  "name": "pszewczykpl/php-webhook-reconciliation-worker",
+  "description": "Idempotent payment and invoice webhook reconciliation worker in PHP 8.1",
+  "type": "project",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Piotr Szewczyk",
+      "email": "pszewczykpl@gmail.com"
+    }
+  ],
+  "require": {
+    "php": "^8.1",
+    "ext-json": "*",
+    "ext-pdo": "*",
+    "ext-pdo_sqlite": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Pszewczyk\\Reconciliation\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/run.php"
+  }
+}
