@@ -79,7 +79,7 @@ final class ReconciliationWorker
         } catch (HttpException $e) {
             $nextAttempt = $job->attempts + 1;
             if ($e->transient && $nextAttempt < $job->maxAttempts) {
-                $delay = $this->baseBackoffSeconds * (2 ** $job->attempts);
+                $delay = min(3600, $this->baseBackoffSeconds * (2 ** $job->attempts));
                 $this->store->scheduleRetry($job->id, $now + $delay, $e->getMessage());
                 $this->logger->log('warning', 'job_retry_scheduled', $job->eventId, [
                     'attempt' => $nextAttempt,
