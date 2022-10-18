@@ -1,0 +1,27 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../src/autoload.php';
+
+use Pszewczyk\Reconciliation\Client\NbpExchangeRateClient;
+use Pszewczyk\Reconciliation\Client\ViesVatClient;
+use Pszewczyk\Reconciliation\Http\CurlHttpTransport;
+use Pszewczyk\Reconciliation\Logging\JsonLogger;
+use Pszewczyk\Reconciliation\Storage\SqliteReconciliationStore;
+use Pszewczyk\Reconciliation\Worker\ReconciliationWorker;
+
+$dbPath = $argv[1] ?? (__DIR__ . '/../reconciliation.sqlite');
+$store = new SqliteReconciliationStore('sqlite:' . $dbPath);
+$http = new CurlHttpTransport();
+$logger = new JsonLogger(emitToStdout: true);
+$worker = new ReconciliationWorker(
+    store: $store,
+    nbpClient: new NbpExchangeRateClient($http),
+    viesClient: new ViesVatClient($http),
+    logger: $logger,
+);
+
+$processed = $worker->runBatch();
+fwrite(STDOUT, sprintf("Processed %d reconciliation job(s).\n", $processed));
