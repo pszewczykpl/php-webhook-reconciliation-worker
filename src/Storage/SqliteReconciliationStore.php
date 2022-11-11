@@ -20,6 +20,7 @@ final class SqliteReconciliationStore
     {
         $this->pdo = new PDO($dsn);
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->pdo->exec('PRAGMA foreign_keys = ON;');
         $this->migrate();
     }
 
