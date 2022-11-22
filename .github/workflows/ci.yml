@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: pdo_sqlite, json, hash, curl
+      - name: Lint PHP files
+        run: find src tests bin -type f -name '*.php' -exec php -l {} +
+      - name: Run test suite
+        run: php tests/run.php
