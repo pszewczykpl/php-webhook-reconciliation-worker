@@ -44,4 +44,23 @@ function registerHmacAndIdempotencyTests(TestRunner $runner): void
         assertSameValue(true, $second['duplicate']);
         assertSameValue(1, count($store->fetchDueJobs($now + 10)));
     });
+
+    $runner->run('ingestor rejects non-positive invoice amounts', static function (): void {
+        $store = new SqliteReconciliationStore('sqlite::memory:');
+        $verifier = new HmacSignatureVerifier('whsec_test_2022', 300);
+        $ingestor = new WebhookIngestor($verifier, $store, new JsonLogger());
+
+        $now = 1671040000;
+        $payload = json_encode([
+            'event_id' => 'evt_bad_amt',
+            'type' => 'invoice.paid',
+            'invoice_number' => 'FV/2022/12/999',
+            'amount_minor' => 0,
+            'currency' => 'PLN',
+        ], JSON_THROW_ON_ERROR);
+
+        assertThrows(InvalidArgumentException::class, static function () use ($ingestor, $verifier, $now, $payload): void {
+            $ingestor->ingest($verifier->sign($now, $payload), $now, $payload, $now);
+        });
+    });
 }

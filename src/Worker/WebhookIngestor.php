@@ -49,6 +49,9 @@ final class WebhookIngestor
         if ($event->eventId === '' || $event->invoiceNumber === '') {
             throw new InvalidArgumentException('Missing event_id or invoice_number');
         }
+        if ($event->amountMinor <= 0) {
+            throw new InvalidArgumentException('Invoice amount_minor must be positive');
+        }
 
         $inserted = $this->store->recordEventAndEnqueue($event, $rawPayload, $ts);
         $this->logger->log(
